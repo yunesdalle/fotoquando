@@ -84,6 +84,18 @@ input[type=range]::-moz-range-thumb{width:20px;height:28px;border-radius:5px;bac
 .item .mini img{width:100%;height:100%;object-fit:cover}
 .item .pts{font-family:var(--serif);font-weight:800;font-size:1.2rem;color:var(--ambar)}
 .item small{color:var(--suave)}
+input.campo{display:block;width:100%;margin-top:10px;padding:13px;border-radius:8px;border:2px solid var(--azul2);background:var(--azul);color:var(--papel);font:1rem var(--sans)}
+input.campo:focus{outline:none;border-color:var(--ambar)}
+.ligabtn{background:none;border:2px solid var(--suave);color:var(--papel);border-radius:20px;padding:4px 14px;font:600 .85rem var(--sans);cursor:pointer;margin-left:10px}
+.abas{display:flex;gap:8px;margin:14px 0 6px}
+.aba{flex:1;padding:10px;border-radius:8px;border:2px solid var(--suave);background:transparent;color:var(--papel);font:600 .95rem var(--sans);cursor:pointer}
+.aba.on{background:var(--ambar);color:var(--tinta);border-color:var(--ambar)}
+.rank{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:var(--azul2);border-radius:8px;padding:10px 12px}
+.rank.eu{outline:2px solid var(--ambar)}
+.rank .pos{font-family:var(--serif);font-weight:800;font-size:1.3rem;color:var(--ambar)}
+.rank small{color:var(--suave)}
+.rank .pts{font-family:var(--serif);font-weight:800;font-size:1.3rem}
+.convite{background:var(--azul2);border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .oculto{display:none}
 @media (prefers-reduced-motion:no-preference){input.ano.bump{animation:bump .25s}}
 @keyframes bump{50%{transform:scale(1.06)}}
@@ -94,8 +106,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:28px;border-radius:5px;bac
 <main>
   <header>
     <h1>Fotoquando</h1>
-    <div class="meta" id="data"></div>
+    <div><span class="meta" id="data"></span><button class="ligabtn oculto" id="abrirLiga">Liga</button></div>
   </header>
+
+  <div class="convite oculto" id="convite"><span id="conviteTxt"></span><button class="ligabtn" id="conviteBtn">Entrar</button></div>
 
   <section id="jogo">
     <div class="passos" id="passos"></div>
@@ -145,8 +159,29 @@ input[type=range]::-moz-range-thumb{width:20px;height:28px;border-radius:5px;bac
       <button class="rede" id="copiar">Copiar texto</button>
       <button class="rede" id="baixar">Baixar imagem</button>
     </div>
+    <button class="rede oculto" id="verLiga" style="width:100%;margin-top:10px">Ver minha liga</button>
     <div class="contagem" id="contagem"></div>
     <div class="lista" id="lista"></div>
+  </section>
+
+  <section id="liga" class="oculto">
+    <button class="trocar" id="voltarLiga" style="margin:0 0 10px">Voltar ao jogo</button>
+    <h1 style="font-size:1.5rem">Liga de amigos</h1>
+    <div id="ligaEntrada">
+      <p class="meta" style="margin-top:6px">Crie uma liga com um código e passe o link para seus amigos. Os pontos de cada dia são somados na semana e no mês.</p>
+      <input class="campo" id="ligaNome" placeholder="Seu nome" maxlength="20" autocomplete="nickname">
+      <input class="campo" id="ligaCodigo" placeholder="Código da liga (ex: AMIGOS)" maxlength="20" autocapitalize="characters">
+      <button class="btn" id="ligaEntrar">Entrar na liga</button>
+      <div class="credito" id="ligaErro"></div>
+    </div>
+    <div id="ligaPainel" class="oculto">
+      <div class="meta" id="ligaTitulo" style="margin-top:6px"></div>
+      <div class="abas"><button class="aba on" id="abaSemana">Semana</button><button class="aba" id="abaMes">Mês</button></div>
+      <div class="meta" id="ligaPeriodo" style="margin-bottom:10px"></div>
+      <div class="lista" id="ligaLista" style="margin-top:0"></div>
+      <button class="btn" id="ligaConvidar">Convidar amigos</button>
+      <button class="trocar" id="ligaSair">Sair da liga</button>
+    </div>
   </section>
 </main>
 
@@ -209,6 +244,8 @@ async function membros(cat, tipo){
 }
 const ehImagem = t => /\.(jpe?g|png)$/i.test(t);
 const TITULO_RUIM = /\b(scan|document|map|letter|poster|stamp|coin|certificate|passport|cover|newspaper|page|plate|signature|autograph|logo|flag|coat of arms|diagram|chart|grave|tomb|painting|drawing|illustration|engraving|lithograph|sketch|sculpture|statue|bust|caricature|cartoon|woodcut|etching|watercolou?r)\b/i;
+const ANO_TXT = /\b(1[6-9]\d\d|20[0-2]\d)\b/;
+const TEXTO_NA_FOTO = /\b(date stamps?|datestamps?|dated|inscriptions?|captions?|text in|signed|signatures?|handwrit\w*|lettering|annotated|stamped|labell?ed|writing|with text|calendars?|banners?|signs?|signboards?|placards?)\b/i;
 /* Obras de arte (pinturas, desenhos, gravuras, esculturas...) nao sao fotografias */
 const ARTE = /\b(paintings?|painted|oil painting|drawings?|illustrations?|engravings?|lithographs?|sketch(es)?|artworks?|works? of art|sculptures?|statues?|busts?|caricatures?|cartoons?|woodcuts?|etchings?|watercolou?rs?|oil on canvas|miniatures?|frescoes?|murals?|comics?|pastels?|mosaics?|tapestr(y|ies)|stained glass|woodblock|ukiyo-e|lithography|pintura|desenho|gravura|escultura|ilustra[cç][aã]o)\b/i;
 async function arquivosDe(cat, r, prof){
@@ -258,6 +295,8 @@ async function detalhes(titulos, ano){
     const cats = textoLimpo(em.Categories && em.Categories.value).replace(/\|/g, ' ');
     const descBruta = textoLimpo(em.ImageDescription && em.ImageDescription.value);
     if(ARTE.test(cats) || ARTE.test(pg.title) || ARTE.test(descBruta) || (em.ObjectName && ARTE.test(textoLimpo(em.ObjectName.value)))) continue;
+    /* Fotos com data ou texto escrito na imagem costumam ter ano no titulo ou na descricao, ou categorias de texto */
+    if(ANO_TXT.test(pg.title) || ANO_TXT.test(descBruta) || TEXTO_NA_FOTO.test(cats)) continue;
     const autor = textoLimpo(em.Artist && em.Artist.value);
     validos.push({
       titulo: pg.title, url: ii.thumburl || ii.url, pagina: ii.descriptionurl, ano: ano,
@@ -304,7 +343,7 @@ async function montarDia(chave){
 
 /* ---------- estado do dia e estatisticas ---------- */
 const CHAVE = hoje();
-const ARMAZ = 'fotoquando7-' + CHAVE;
+const ARMAZ = 'fotoquando8-' + CHAVE;
 function carregar(){ try { return JSON.parse(localStorage.getItem(ARMAZ)) || {palpites:[]}; } catch(e){ return {palpites:[]}; } }
 function salvar(){ try { localStorage.setItem(ARMAZ, JSON.stringify(estado)); } catch(e){} }
 let estado = carregar();
@@ -430,6 +469,7 @@ function mostrarFinal(){
   });
   prepararCompartilhar();
   iniciarContagem();
+  if(FIREBASE_URL){ $('verLiga').classList.remove('oculto'); sincronizarLiga().catch(() => {}); }
 }
 
 /* ---------- contagem para as proximas fotos (meia-noite em Brasilia) ---------- */
@@ -516,6 +556,114 @@ $('baixar').onclick = async function(){
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
 
+/* ---------- liga de amigos (ranking semanal e mensal) ----------
+   Guarda os pontos em um Firebase Realtime Database gratuito, sem servidor proprio.
+   Cole abaixo o endereco do banco (ex: 'https://fotoquando-xxxx-default-rtdb.firebaseio.com').
+   Enquanto estiver vazio, a liga fica escondida e o jogo funciona normalmente. */
+const FIREBASE_URL = '';
+const LK = 'fotoquando-liga';
+function lerLiga(){ try { return JSON.parse(localStorage.getItem(LK)); } catch(e){ return null; } }
+function codigoLimpo(t){ return String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20); }
+async function fb(caminho, metodo, corpo){
+  const opc = {method: metodo || 'GET'};
+  if(corpo !== undefined){ opc.headers = {'Content-Type':'application/json'}; opc.body = JSON.stringify(corpo); }
+  const r = await fetch(FIREBASE_URL.replace(/\/$/, '') + '/' + caminho + '.json', opc);
+  if(!r.ok) throw new Error('fb');
+  return r.json();
+}
+async function sincronizarLiga(){
+  const l = lerLiga(); if(!l || !FIREBASE_URL) return;
+  const base = 'ligas/' + l.codigo + '/jogadores/' + l.id;
+  await fb(base + '/nome', 'PUT', l.nome);
+  const dias = lerStats().dias;
+  if(Object.keys(dias).length) await fb(base + '/dias', 'PATCH', dias);
+}
+function addDias(k, n){ const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function periodoLiga(tipo){
+  if(tipo === 'mes'){
+    const m = CHAVE.slice(0, 7);
+    return {ini: m + '-01', fim: m + '-31', rotulo: new Date(CHAVE + 'T12:00:00').toLocaleDateString('pt-BR', {month:'long', year:'numeric'})};
+  }
+  const dow = new Date(CHAVE + 'T12:00:00Z').getUTCDay();
+  const ini = addDias(CHAVE, -((dow + 6) % 7)), fim = addDias(ini, 6);
+  return {ini: ini, fim: fim, rotulo: 'Semana de ' + dataCurta(ini).slice(0, 5) + ' a ' + dataCurta(fim).slice(0, 5)};
+}
+let abaLiga = 'semana', voltarPara = null;
+function abrirLiga(){
+  if(!DIA.length) return;
+  voltarPara = $('fim').classList.contains('oculto') ? $('jogo') : $('fim');
+  $('jogo').classList.add('oculto'); $('fim').classList.add('oculto'); $('convite').classList.add('oculto');
+  $('liga').classList.remove('oculto');
+  const l = lerLiga();
+  $('ligaEntrada').classList.toggle('oculto', !!l); $('ligaPainel').classList.toggle('oculto', !l);
+  if(l){ $('ligaTitulo').textContent = 'Liga ' + l.codigo + ' (você: ' + l.nome + ')'; carregarRanking(); }
+}
+function fecharLiga(){ $('liga').classList.add('oculto'); if(voltarPara) voltarPara.classList.remove('oculto'); }
+async function carregarRanking(){
+  const l = lerLiga(), p = periodoLiga(abaLiga), lista = $('ligaLista');
+  $('ligaPeriodo').textContent = p.rotulo;
+  lista.textContent = 'Carregando...';
+  try{
+    await sincronizarLiga();
+    const dados = (await fb('ligas/' + l.codigo + '/jogadores')) || {};
+    const linhas = Object.entries(dados).map(([id, j]) => {
+      const ds = Object.entries((j && j.dias) || {}).filter(([k, v]) => k >= p.ini && k <= p.fim && typeof v === 'number');
+      return {id: id, nome: String((j && j.nome) || 'Jogador').slice(0, 20), total: ds.reduce((s, x) => s + x[1], 0), dias: ds.length};
+    }).filter(x => x.dias > 0).sort((a, b) => b.total - a.total || b.dias - a.dias);
+    lista.textContent = '';
+    if(!linhas.length){ lista.textContent = 'Ninguém pontuou neste período ainda.'; return; }
+    linhas.forEach((x, i) => {
+      const li = document.createElement('div'); li.className = 'rank' + (x.id === l.id ? ' eu' : '');
+      const pos = document.createElement('div'); pos.className = 'pos'; pos.textContent = String(i + 1);
+      const meio = document.createElement('div'); const nm = document.createElement('b'); nm.textContent = x.nome;
+      const sm = document.createElement('small'); sm.textContent = x.dias + (x.dias === 1 ? ' dia jogado' : ' dias jogados');
+      meio.appendChild(nm); meio.appendChild(document.createElement('br')); meio.appendChild(sm);
+      const pt = document.createElement('div'); pt.className = 'pts'; pt.textContent = String(x.total);
+      li.appendChild(pos); li.appendChild(meio); li.appendChild(pt); lista.appendChild(li);
+    });
+  }catch(e){ lista.textContent = 'Não foi possível acessar a liga agora. Tente de novo em instantes.'; }
+}
+function mudarAba(tipo){ abaLiga = tipo; $('abaSemana').classList.toggle('on', tipo === 'semana'); $('abaMes').classList.toggle('on', tipo === 'mes'); carregarRanking(); }
+$('abaSemana').onclick = () => mudarAba('semana');
+$('abaMes').onclick = () => mudarAba('mes');
+$('abrirLiga').onclick = abrirLiga;
+$('verLiga').onclick = abrirLiga;
+$('voltarLiga').onclick = fecharLiga;
+$('ligaEntrar').onclick = async function(){
+  const nome = $('ligaNome').value.replace(/\s+/g, ' ').trim().slice(0, 20), codigo = codigoLimpo($('ligaCodigo').value);
+  const erro = $('ligaErro');
+  if(nome.length < 2){ erro.textContent = 'Digite seu nome (mínimo 2 letras).'; return; }
+  if(codigo.length < 4){ erro.textContent = 'O código da liga precisa ter pelo menos 4 letras ou números.'; return; }
+  const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Math.random().toString(36).slice(2, 18);
+  try { localStorage.setItem(LK, JSON.stringify({codigo: codigo, nome: nome, id: id})); } catch(e){}
+  erro.textContent = '';
+  abrirLiga();
+};
+$('ligaSair').onclick = function(){
+  if(!confirm('Sair da liga neste aparelho? Seus pontos continuam salvos na liga.')) return;
+  try { localStorage.removeItem(LK); } catch(e){}
+  abrirLiga();
+};
+$('ligaConvidar').onclick = async function(){
+  const l = lerLiga(), u = urlJogo();
+  const link = u ? u + '#liga=' + l.codigo : '';
+  const texto = 'Entre na minha liga do Fotoquando! Código da liga: ' + l.codigo + (link ? '\n' + link : '');
+  try{
+    if(navigator.share){ await navigator.share({text: texto}); }
+    else if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(texto); this.textContent = 'Convite copiado'; setTimeout(() => this.textContent = 'Convidar amigos', 2000); }
+    else { prompt('Copie o convite:', texto); }
+  }catch(e){}
+};
+/* convite por link: #liga=CODIGO */
+(function(){
+  const m = /^#liga=([A-Za-z0-9]{4,20})$/.exec(location.hash);
+  if(!m || !FIREBASE_URL || lerLiga()) return;
+  $('ligaCodigo').value = codigoLimpo(m[1]);
+  $('conviteTxt').textContent = 'Você foi convidado para a liga ' + codigoLimpo(m[1]) + '.';
+  $('convite').classList.remove('oculto');
+  $('conviteBtn').onclick = abrirLiga;
+})();
+
 /* ---------- inicio ---------- */
 async function iniciar(){
   $('blocoPalpite').classList.add('oculto');
@@ -529,6 +677,7 @@ async function iniciar(){
     }
     DIA = dia; estado.fotos = dia; salvar();
   }
+  if(FIREBASE_URL) $('abrirLiga').classList.remove('oculto');
   mostrarRodada();
 }
 iniciar();
