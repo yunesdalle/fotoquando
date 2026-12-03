@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fotoquando</title>
+<meta name="google-site-verification" content="FrM7HzXrlZNCa-cokWpByvFTIy6osM-pfaeaFdYrGzE" />
 <meta name="description" content="Todo dia, 5 fotos de pessoas. Adivinhe o ano de cada uma e some pontos.">
 <!-- Troque o endereco abaixo pelo endereco final do jogo e suba o arquivo capa.png junto do HTML -->
 <meta property="og:type" content="website">
@@ -326,13 +327,60 @@ async function detalhes(titulos, ano){
 }
 function testarImagem(url){
   return new Promise(res => {
-    const im = new Image(); let fim = false;
+    const im = new Image(); im.crossOrigin = 'anonymous'; let fim = false;
     const fecha = ok => { if(!fim){ fim = true; res(ok); } };
     im.onload = () => fecha(true); im.onerror = () => fecha(false);
     setTimeout(() => fecha(false), 9000);
     im.src = url;
   });
 }
+/* ---------- leitura do texto DENTRO da imagem (OCR) ----------
+   Descarta fotos em que aparece data, ano ou numeros de data escritos na propria imagem
+   (carimbo da camera, legenda na margem, placa). Usa o Tesseract.js, carregado so quando precisa.
+   Se a leitura falhar por qualquer motivo, a foto nao e bloqueada para o jogo continuar funcionando. */
+const TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let ocrPronto = null, filaOCR = Promise.resolve();
+const veredictos = {};
+function carregarOCR(){
+  if(ocrPronto) return ocrPronto;
+  ocrPronto = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = TESS_URL; sc.onload = () => res(); sc.onerror = () => rej(new Error('ocr'));
+    document.head.appendChild(sc);
+  }).then(() => Tesseract.createWorker('eng')).then(async w => { await w.setParameters({tessedit_pageseg_mode:'11'}); return w; });
+  ocrPronto.catch(() => {});
+  return ocrPronto;
+}
+function imagemParaCanvas(url){
+  return new Promise((res, rej) => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      const esc = Math.min(1, 1100 / im.naturalWidth), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * esc); c.height = Math.round(im.naturalHeight * esc);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c);
+    };
+    im.onerror = () => rej(new Error('img')); im.src = url;
+  });
+}
+const RE_ANO = /(^|\D)(1[6-9]\d\d|20[0-2]\d)(\D|$)/;
+const RE_DATA = /\b\d{1,2}\s?[.\/-]\s?\d{1,2}\s?[.\/-]\s?['\u2019]?\d{2,4}\b/;
+const RE_ABREV = /['\u2018\u2019`]\s?\d\d\b/;
+function temDataEscrita(t){ return RE_ANO.test(t) || RE_DATA.test(t) || RE_ABREV.test(t); }
+async function fotoSemData(url){
+  if(url in veredictos) return veredictos[url];
+  const tarefa = filaOCR.then(async () => {
+    try{
+      const [w, canvas] = await Promise.all([carregarOCR(), imagemParaCanvas(url)]);
+      const r = await Promise.race([w.recognize(canvas), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 25000))]);
+      const palavras = (r.data.words && r.data.words.length) ? r.data.words.filter(p => p.confidence >= 50).map(p => p.text).join(' ') : (r.data.text || '');
+      return !temDataEscrita(palavras);
+    }catch(e){ return true; }
+  });
+  filaOCR = tarefa.catch(() => {});
+  veredictos[url] = await tarefa;
+  return veredictos[url];
+}
+
 /* Busca uma foto valida; a mesma semente gera a mesma foto para todo mundo */
 async function buscarFoto(seed){
   const r = mulberry(semente(seed));
@@ -341,7 +389,7 @@ async function buscarFoto(seed){
     try{
       const titulos = await arquivoDoAno(ano, r); if(!titulos || !titulos.length) continue;
       const validos = await detalhes(titulos, ano);
-      for(const d of validos.slice(0, 3)){ if(await testarImagem(d.url)) return d; }
+      for(const d of validos.slice(0, 5)){ if(await testarImagem(d.url) && await fotoSemData(d.url)) return d; }
     }catch(e){}
   }
   return null;
@@ -376,7 +424,7 @@ function obterSlot(i){
 
 /* ---------- estado do dia e estatisticas ---------- */
 const CHAVE = hoje();
-const ARMAZ = 'fotoquando9-' + CHAVE;
+const ARMAZ = 'fotoquando10-' + CHAVE;
 function carregar(){ try { return JSON.parse(localStorage.getItem(ARMAZ)) || {palpites:[]}; } catch(e){ return {palpites:[]}; } }
 function salvar(){ try { localStorage.setItem(ARMAZ, JSON.stringify(estado)); } catch(e){} }
 let estado = carregar();
