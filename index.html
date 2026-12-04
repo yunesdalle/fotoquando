@@ -35,6 +35,23 @@
 html,body{min-height:100%}
 body{background:var(--azul);color:var(--papel);font-family:var(--sans);line-height:1.5;padding:20px 16px 48px}
 main{max-width:560px;margin:0 auto}
+.coluna-jogo{min-width:0}
+.lateral{margin-top:0}
+.anuncio{display:none}
+@media (min-width:1000px){
+  body{padding:28px 24px 48px}
+  main{max-width:1200px;display:grid;grid-template-columns:280px minmax(0,560px) 300px;gap:36px;justify-content:center;align-items:start}
+  .coluna-jogo{grid-column:2;grid-row:1}
+  .lateral.esq{grid-column:1;grid-row:1;position:sticky;top:24px}
+  .lateral.dir{grid-column:3;grid-row:1;position:sticky;top:24px}
+  .lateral.esq .sobre{margin-top:0;padding-top:0;border-top:0}
+  .anuncio{display:block;width:100%;margin-top:22px}
+  .anuncio.medio{min-height:250px}
+  .anuncio.alto{min-height:600px;margin-top:0}
+}
+/* Para ver onde ficam os espacos de anuncio, abra o jogo com ?anuncios no endereco */
+body.ver-anuncios .anuncio{outline:1px dashed var(--suave);position:relative}
+body.ver-anuncios .anuncio::before{content:'Espaço para anúncio';position:absolute;top:6px;left:8px;font-size:.75rem;color:var(--suave)}
 header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
 h1{font-family:var(--serif);font-weight:800;font-size:1.9rem;letter-spacing:-.02em}
 .meta{color:var(--suave);font-size:.9rem}
@@ -111,8 +128,8 @@ input.campo:focus{outline:none;border-color:var(--ambar)}
 .sobre{margin-top:32px;padding-top:18px;border-top:1px solid var(--azul2);color:var(--suave);font-size:.9rem}
 .sobre h2{font-family:var(--serif);font-size:1.1rem;color:var(--papel);margin-bottom:6px}
 .sobre p{margin-bottom:8px}
-.rodape{margin-top:28px;text-align:center}
-.rodape .rede{width:100%}
+.instalar-bloco{margin-top:16px;text-align:center}
+.instalar-bloco .rede{width:100%}
 .oculto{display:none}
 @media (prefers-reduced-motion:no-preference){input.ano.bump{animation:bump .25s}}
 @keyframes bump{50%{transform:scale(1.06)}}
@@ -121,6 +138,7 @@ input.campo:focus{outline:none;border-color:var(--ambar)}
 </head>
 <body>
 <main>
+  <div class="coluna-jogo">
   <noscript><p class="meta">Ative o JavaScript no navegador para jogar o Fotoquando.</p></noscript>
   <header>
     <h1>Fotoquando</h1>
@@ -202,17 +220,27 @@ input.campo:focus{outline:none;border-color:var(--ambar)}
       <button class="trocar" id="ligaSair">Sair da liga</button>
     </div>
   </section>
-  <section class="sobre" id="sobre">
+  </div>
+
+  <aside class="lateral esq">
+    <section class="sobre" id="sobre">
     <h2>Como jogar o Fotoquando</h2>
     <p>O Fotoquando é um jogo diário de adivinhar o ano de uma foto. Todos os dias aparecem 5 fotos históricas de pessoas, uma de cada vez. Em cada uma, escolha na régua, entre 1890 e 2026, o ano em que você acha que ela foi tirada.</p>
     <p>Quanto mais perto do ano real, mais pontos: até 1000 por foto e até 5000 no dia. Depois de cada palpite, o jogo mostra o ano certo e o crédito da foto. As fotos vêm do Wikimedia Commons e mudam todos os dias à meia-noite, no horário de Brasília.</p>
     <p>No fim, compartilhe sua pontuação com os amigos ou crie uma liga para ver quem pontua mais na semana e no mês.</p>
   </section>
+    <div class="instalar-bloco">
+      <button class="rede" id="instalar">Instalar o Fotoquando no celular</button>
+      <p class="dica oculto" id="dicaIos">No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início. No Android: abra o menu do navegador e toque em Instalar app ou Adicionar à tela inicial.</p>
+    </div>
+    <!-- Espaco reservado para anuncio (cole aqui o codigo do anuncio quando tiver) -->
+    <div class="anuncio medio" id="anuncioEsq" aria-hidden="true"></div>
+  </aside>
 
-  <footer class="rodape">
-    <button class="rede oculto" id="instalar">Instalar o Fotoquando no celular</button>
-    <p class="dica oculto" id="dicaIos">No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
-  </footer>
+  <aside class="lateral dir">
+    <!-- Espaco reservado para anuncio (cole aqui o codigo do anuncio quando tiver) -->
+    <div class="anuncio alto" id="anuncioDir" aria-hidden="true"></div>
+  </aside>
 </main>
 
 <script>
@@ -795,17 +823,18 @@ async function iniciar(){
   if(FIREBASE_URL) $('abrirLiga').classList.remove('oculto');
   mostrarRodada();
 }
+if(/[?&]anuncios\b/.test(location.search)) document.body.classList.add('ver-anuncios');
 /* ---------- instalar no celular ---------- */
 let eventoInstalar = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); eventoInstalar = e; $('instalar').classList.remove('oculto'); });
-window.addEventListener('appinstalled', () => $('instalar').classList.add('oculto'));
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); eventoInstalar = e; });
+window.addEventListener('appinstalled', () => document.querySelector('.instalar-bloco').classList.add('oculto'));
+if((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) document.querySelector('.instalar-bloco').classList.add('oculto');
 $('instalar').onclick = async function(){
-  if(!eventoInstalar) return;
+  if(!eventoInstalar){ $('dicaIos').classList.toggle('oculto'); return; }
   eventoInstalar.prompt();
   try { await eventoInstalar.userChoice; } catch(e){}
-  eventoInstalar = null; $('instalar').classList.add('oculto');
+  eventoInstalar = null;
 };
-if(/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) $('dicaIos').classList.remove('oculto');
 iniciar();
 </script>
 </body>
