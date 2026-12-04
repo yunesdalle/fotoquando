@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fotoquando</title>
+<title>Fotoquando: adivinhe o ano da foto</title>
 <meta name="google-site-verification" content="_4CMGdMZ-9DNvzmRVm9r19vdoVnFKYMRcxsHLNSA5F4" />
 <meta name="google-site-verification" content="FrM7HzXrlZNCa-cokWpByvFTIy6osM-pfaeaFdYrGzE" />
-<meta name="description" content="Todo dia, 5 fotos de pessoas. Adivinhe o ano de cada uma e some pontos.">
+<meta name="description" content="Fotoquando é um jogo diário: 5 fotos históricas de pessoas por dia e você adivinha o ano de cada uma. Quanto mais perto, mais pontos.">
+<link rel="canonical" href="https://fotoquando.com.br/">
 <!-- Troque o endereco abaixo pelo endereco final do jogo e suba o arquivo capa.png junto do HTML -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fotoquando">
@@ -107,6 +108,9 @@ input.campo:focus{outline:none;border-color:var(--ambar)}
 .rank .pts{font-family:var(--serif);font-weight:800;font-size:1.3rem}
 .convite{background:var(--azul2);border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.sobre{margin-top:32px;padding-top:18px;border-top:1px solid var(--azul2);color:var(--suave);font-size:.9rem}
+.sobre h2{font-family:var(--serif);font-size:1.1rem;color:var(--papel);margin-bottom:6px}
+.sobre p{margin-bottom:8px}
 .rodape{margin-top:28px;text-align:center}
 .rodape .rede{width:100%}
 .oculto{display:none}
@@ -117,6 +121,7 @@ input.campo:focus{outline:none;border-color:var(--ambar)}
 </head>
 <body>
 <main>
+  <noscript><p class="meta">Ative o JavaScript no navegador para jogar o Fotoquando.</p></noscript>
   <header>
     <h1>Fotoquando</h1>
     <div><span class="meta" id="data"></span><button class="ligabtn oculto" id="abrirLiga">Liga</button></div>
@@ -197,6 +202,13 @@ input.campo:focus{outline:none;border-color:var(--ambar)}
       <button class="trocar" id="ligaSair">Sair da liga</button>
     </div>
   </section>
+  <section class="sobre" id="sobre">
+    <h2>Como jogar o Fotoquando</h2>
+    <p>O Fotoquando é um jogo diário de adivinhar o ano de uma foto. Todos os dias aparecem 5 fotos históricas de pessoas, uma de cada vez. Em cada uma, escolha na régua, entre 1890 e 2026, o ano em que você acha que ela foi tirada.</p>
+    <p>Quanto mais perto do ano real, mais pontos: até 1000 por foto e até 5000 no dia. Depois de cada palpite, o jogo mostra o ano certo e o crédito da foto. As fotos vêm do Wikimedia Commons e mudam todos os dias à meia-noite, no horário de Brasília.</p>
+    <p>No fim, compartilhe sua pontuação com os amigos ou crie uma liga para ver quem pontua mais na semana e no mês.</p>
+  </section>
+
   <footer class="rodape">
     <button class="rede oculto" id="instalar">Instalar o Fotoquando no celular</button>
     <p class="dica oculto" id="dicaIos">No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
